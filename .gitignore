@@ -1,0 +1,12 @@
+# local backup — not for publishing
+*.original.html
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# vercel
+.vercel

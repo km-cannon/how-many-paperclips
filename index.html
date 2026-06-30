@@ -1,0 +1,716 @@
+<!doctype html>
+<!-- FVU-2 // PAPERCLIP MAXIMIZER — feedstock valuation terminal -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FVU-2 // PAPERCLIP MAXIMIZER</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap');
+
+  :root{
+    /* ── the void ── */
+    --void:#02060a; --void2:#000000; --panel:rgba(3,11,8,.82); --panel2:rgba(6,18,12,.9);
+    /* ── matrix phosphor ── */
+    --phos:#39ff6a; --phos2:#11d63f; --phos-dim:#0c612a; --phos-ghost:#073017;
+    /* ── terminator blood ── */
+    --blood:#ff2740; --blood-dim:#7a0c18;
+    /* ── paperclip wire ── */
+    --amber:#ffb43c; --amber-soft:#ffd98a;
+    /* ── 90s chrome + hyperlink ── */
+    --chrome:#aeb6bf; --chrome-hi:#e7ecf1; --chrome-lo:#3a424c; --cyan:#39e6ff;
+    /* ── JS-referenced tokens (do not rename) ── */
+    --dim:#3a8a52; --muted:#5fbf7e; --steel:#cde6d6; --line:#0e5226; --line2:#1c7a3c;
+    --f-term:'VT323',ui-monospace,monospace;
+    --f-hud:'Orbitron',sans-serif;
+    --f-arcade:'Press Start 2P',monospace;
+    --radius:0px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--void2);
+    color:var(--phos); font-family:var(--f-term);
+    font-size:18px; line-height:1.35; -webkit-font-smoothing:none;
+    padding:0 clamp(10px,2.4vw,34px) 0; min-height:100vh; overflow-x:hidden;
+  }
+
+  /* ───────────────────────── ambient layers ───────────────────────── */
+  #rain{position:fixed;inset:0;z-index:0;opacity:.62;pointer-events:none}
+  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 38%, transparent 52%, rgba(0,0,0,.72) 100%)}
+  .scanlines{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:overlay;opacity:.5;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.55) 2px 3px)}
+  .flicker{position:fixed;inset:0;z-index:61;pointer-events:none;background:var(--phos);
+    opacity:0;mix-blend-mode:overlay;animation:flick 7s steps(1) infinite}
+  @keyframes flick{0%,97%,100%{opacity:0}97.5%{opacity:.025}98.5%{opacity:.05}99.2%{opacity:.015}}
+
+  .wrap{max-width:1120px;margin:0 auto;position:relative;z-index:3;padding-bottom:30px}
+  .mono{font-family:var(--f-term)}
+  b{font-weight:400}
+
+  /* ───────────────────────── marquee ───────────────────────── */
+  .marquee{position:relative;z-index:3;margin:0 calc(-1 * clamp(10px,2.4vw,34px));
+    border-bottom:1px solid var(--blood-dim);background:linear-gradient(180deg,#1a0306,#070101);
+    color:var(--blood);font-family:var(--f-arcade);font-size:10px;letter-spacing:.04em;
+    overflow:hidden;white-space:nowrap;padding:9px 0}
+  .marquee .track{display:inline-block;animation:slide 26s linear infinite;will-change:transform}
+  .marquee .track span{padding:0 1.1em;text-shadow:0 0 7px var(--blood)}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ───────────────────────── header ───────────────────────── */
+  .head{margin-top:18px;border:1px solid var(--line2);background:var(--panel);
+    box-shadow:0 0 0 1px #000 inset, 0 0 22px rgba(57,255,106,.06) inset;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg,transparent 0 30px, rgba(57,255,106,.03) 30px 31px)}
+  .head-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:6px 12px;border-bottom:1px solid var(--line);background:rgba(0,20,8,.6);
+    font-family:var(--f-term);font-size:15px;letter-spacing:.12em;color:var(--phos2);text-transform:uppercase}
+  .head-bar .dot{width:8px;height:8px;border-radius:50%;background:var(--phos);
+    box-shadow:0 0 10px var(--phos);display:inline-block;margin-right:7px;
+    animation:pulse 1.6s infinite ease-in-out;vertical-align:middle}
+  .head-bar .rec{color:var(--blood)}
+  .head-bar .rec b{animation:blink 1.05s steps(1) infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.18}}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  .head-body{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:18px 20px 20px;flex-wrap:wrap}
+  .eyebrow{font-family:var(--f-arcade);font-size:9px;color:var(--amber);letter-spacing:.06em;
+    text-shadow:0 0 8px rgba(255,180,60,.5);margin-bottom:14px;display:flex;align-items:center;gap:9px}
+  .eyebrow .clip{font-family:var(--f-term);font-size:18px}
+  h1{margin:0;font-family:var(--f-hud);font-weight:900;font-size:clamp(28px,5.6vw,52px);
+    line-height:.94;text-transform:uppercase;color:#eafff0;letter-spacing:.005em;
+    text-shadow:0 0 14px rgba(57,255,106,.55), .5px 0 0 rgba(255,39,64,.35), -.5px 0 0 rgba(57,230,255,.3);
+    animation:jitter 6s steps(1) infinite}
+  @keyframes jitter{0%,92%,100%{transform:translate(0,0)}
+    93%{transform:translate(-1px,0)}94%{transform:translate(1px,0)}95%{transform:translate(0,-1px)}96%{transform:translate(1px,1px)}}
+  h1 .thin{color:var(--phos);font-weight:500;text-shadow:0 0 12px rgba(57,255,106,.5)}
+  .glitch{font-family:var(--f-term);font-size:16px;letter-spacing:.18em;color:var(--blood);
+    text-transform:uppercase;margin-top:16px;position:relative}
+  .glitch::after{content:"specimen detected — initiating valuation";position:absolute;left:0;top:0;
+    color:var(--cyan);clip-path:inset(0 0 55% 0);transform:translateX(1px);opacity:.6;
+    animation:gl 3.2s steps(2) infinite}
+  @keyframes gl{0%,90%,100%{clip-path:inset(0 0 55% 0);transform:translateX(1px)}
+    92%{clip-path:inset(40% 0 20% 0);transform:translateX(-2px)}95%{clip-path:inset(10% 0 70% 0);transform:translateX(2px)}}
+  .sub{color:var(--muted);font-size:17px;margin-top:14px;max-width:54ch;line-height:1.4}
+  .sub i{color:var(--amber-soft);font-style:normal}
+
+  .status{font-family:var(--f-term);font-size:15px;line-height:1.7;color:var(--dim);
+    border:1px solid var(--line);background:rgba(0,16,6,.5);padding:11px 14px;min-width:188px;white-space:nowrap}
+  .status div{display:flex;justify-content:space-between;gap:18px}
+  .status b{color:var(--cyan)}
+  .status .hot{color:var(--blood)}
+
+  /* ───────────────────────── 90s badge bar ───────────────────────── */
+  .badges{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  .counter{margin-left:auto;border:2px solid;border-color:var(--chrome-lo) var(--chrome-hi) var(--chrome-hi) var(--chrome-lo);
+    background:#000;padding:6px 9px;display:flex;align-items:center;gap:9px}
+  .counter .lab{font-family:var(--f-term);font-size:13px;color:var(--dim);letter-spacing:.06em;line-height:1.05;text-align:right}
+  .counter .leds{display:flex;gap:3px}
+  .counter .leds span{font-family:var(--f-arcade);font-size:13px;color:var(--phos);background:#020a04;
+    padding:5px 4px;border:1px solid var(--phos-ghost);text-shadow:0 0 8px var(--phos);min-width:15px;text-align:center}
+
+  /* ───────────────────────── grid + cards ───────────────────────── */
+  .grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:14px;margin-top:14px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}}
+
+  .card{border:1px solid var(--line2);background:var(--panel);
+    box-shadow:0 0 0 1px #000 inset, 0 0 30px rgba(57,255,106,.05) inset;position:relative}
+  .card-h{font-family:var(--f-term);font-size:15px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--phos);padding:9px 14px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(0,28,11,.7),rgba(0,12,5,.4));
+    display:flex;justify-content:space-between;align-items:center}
+  .card-h .n{color:var(--amber);font-size:13px;font-family:var(--f-term)}
+  .card-h::before{content:"▌";color:var(--phos);margin-right:8px;animation:blink 1.05s steps(1) infinite}
+
+  /* ── form ── */
+  .form{padding:16px}
+  .field{margin-bottom:15px}.field:last-child{margin-bottom:0}
+  label.l{display:block;font-family:var(--f-term);font-size:15px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--phos2);margin-bottom:6px}
+  label.l::before{content:"> ";color:var(--dim)}
+  .l .hint{color:var(--dim);text-transform:none;float:right;font-size:13px}
+  .inrow{display:flex;gap:7px}
+  input[type=number]{flex:1;min-width:0;width:100%;background:#000;color:var(--phos);
+    font-family:var(--f-term);font-size:22px;letter-spacing:.04em;padding:7px 11px;border-radius:0;
+    border:2px solid;border-color:var(--chrome-lo) var(--chrome-hi) var(--chrome-hi) var(--chrome-lo);
+    -moz-appearance:textfield;text-shadow:0 0 8px rgba(57,255,106,.45)}
+  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input::placeholder{color:var(--phos-dim)}
+  input:focus,button:focus-visible,.unit:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  input:focus{box-shadow:0 0 0 1px var(--amber), 0 0 14px rgba(255,180,60,.35) inset}
+
+  /* ── chrome segmented toggles ── */
+  .seg{display:flex;gap:6px}
+  .seg button,.unit{font-family:var(--f-term);cursor:pointer;border-radius:0;
+    border:2px solid;border-color:var(--chrome-hi) var(--chrome-lo) var(--chrome-lo) var(--chrome-hi);
+    background:linear-gradient(180deg,#12241a,#060e0a);color:var(--phos2);
+    transition:none}
+  .seg button{flex:1;font-size:15px;letter-spacing:.06em;padding:9px 4px;text-transform:uppercase}
+  .seg.small button{font-size:14px}
+  .seg button:hover,.unit:hover{color:var(--phos);background:linear-gradient(180deg,#173524,#08130c)}
+  .seg button[aria-pressed="true"]{color:#021006;font-weight:400;
+    background:linear-gradient(180deg,var(--phos),var(--phos2));
+    border-color:var(--chrome-lo) var(--chrome-hi) var(--chrome-hi) var(--chrome-lo);
+    box-shadow:0 0 14px rgba(57,255,106,.5);text-shadow:none}
+  .unit{font-size:14px;padding:0 11px;color:var(--amber);white-space:nowrap;letter-spacing:.04em}
+  .unit:hover{color:var(--amber-soft)}
+  .ftrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .note{font-family:var(--f-term);font-size:14px;color:var(--dim);margin-top:13px;line-height:1.45;
+    border-top:1px dashed var(--line2);padding-top:11px}
+  .note b{color:var(--amber-soft)}
+
+  /* ───────────────────────── readout / HUD ───────────────────────── */
+  .readout{display:flex;flex-direction:column}
+  .hero{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:18px;
+    border-bottom:1px solid var(--line);position:relative}
+
+  .scope{position:relative;width:150px;height:230px;justify-self:center}
+  .clip-svg{width:150px;height:230px;display:block}
+  .clip-svg path{fill:none;stroke:var(--phos-dim);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+  .clip-svg path.lit{stroke:url(#wire);filter:drop-shadow(0 0 6px rgba(255,180,60,.6))}
+
+  /* targeting reticle */
+  .reticle{position:absolute;inset:-4px;pointer-events:none}
+  .reticle .br{position:absolute;width:22px;height:22px;border:2px solid var(--blood);
+    box-shadow:0 0 8px rgba(255,39,64,.6);transition:all .25s ease}
+  .reticle .tl{top:0;left:0;border-right:0;border-bottom:0}
+  .reticle .tr{top:0;right:0;border-left:0;border-bottom:0}
+  .reticle .bl{bottom:0;left:0;border-right:0;border-top:0}
+  .reticle .br2{bottom:0;right:0;border-left:0;border-top:0}
+  .reticle .ch,.reticle .cv{position:absolute;background:rgba(255,39,64,.35)}
+  .reticle .ch{left:8%;right:8%;top:50%;height:1px}
+  .reticle .cv{top:8%;bottom:8%;left:50%;width:1px}
+  .reticle .scan{position:absolute;left:0;right:0;height:2px;top:0;opacity:0;
+    background:linear-gradient(90deg,transparent,var(--blood),transparent);
+    box-shadow:0 0 12px var(--blood)}
+  .scanning .reticle .br{border-color:var(--amber);box-shadow:0 0 12px var(--amber)}
+  .scanning .reticle .scan{opacity:1;animation:sweep .85s ease-in-out}
+  @keyframes sweep{0%{top:0}100%{top:100%}}
+
+  .hero-num{display:flex;flex-direction:column}
+  .scan-status{font-family:var(--f-term);font-size:14px;letter-spacing:.14em;margin-bottom:8px;height:1.2em}
+  .scan-status .lock{color:var(--blood)}
+  .scan-status .acq{color:var(--amber);display:none}
+  .scanning .scan-status .lock{display:none}
+  .scanning .scan-status .acq{display:inline;animation:blink .4s steps(1) infinite}
+  .hero-label{font-family:var(--f-term);font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--phos2);margin-bottom:2px}
+  .hero-big{font-family:var(--f-hud);font-weight:900;font-size:clamp(40px,9vw,72px);line-height:.92;
+    color:var(--amber);letter-spacing:.01em;text-shadow:0 0 18px rgba(255,180,60,.6)}
+  .hero-unit{font-family:var(--f-hud);font-weight:700;text-transform:uppercase;font-size:15px;letter-spacing:.18em;
+    color:var(--phos);margin-top:6px}
+  .hero-cap{color:var(--muted);font-size:16px;margin-top:11px;max-width:40ch;line-height:1.4}
+  .hero-cap b{color:var(--amber-soft)}
+
+  .refs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+  .ref{padding:13px 16px}
+  .ref+.ref{border-left:1px solid var(--line)}
+  .ref .rl{font-family:var(--f-term);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--phos2);margin-bottom:4px}
+  .ref .rv{font-family:var(--f-hud);font-weight:700;font-size:26px}
+  .ref[data-k="fe"] .rv{color:var(--blood);text-shadow:0 0 12px rgba(255,39,64,.4)}
+  .ref[data-k="mass"] .rv{color:var(--cyan);text-shadow:0 0 12px rgba(57,230,255,.4)}
+  .ref .rd{font-family:var(--f-term);font-size:14px;color:var(--dim);margin-top:4px;line-height:1.35}
+
+  .foot{padding:16px 18px}
+  .foot h4{font-family:var(--f-term);font-size:15px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--phos2);margin:0 0 10px;display:flex;justify-content:space-between}
+  .foot h4::before{content:"// ";color:var(--dim)}
+  .foot h4 span{color:var(--amber)}
+  .foot h4.mt{margin-top:20px}
+  .cbar{display:flex;height:26px;overflow:hidden;border:1px solid var(--line2);background:#000;
+    box-shadow:0 0 10px rgba(57,255,106,.12) inset}
+  .cbar span{position:relative;transition:flex-grow .6s ease;min-width:0;box-shadow:0 0 8px rgba(0,0,0,.4) inset}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+  .legend div{font-family:var(--f-term);font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;display:inline-block;flex:none;box-shadow:0 0 6px currentColor}
+
+  .spec{display:grid;grid-template-columns:1fr auto auto;gap:1px;background:var(--line);
+    border:1px solid var(--line);overflow:hidden;margin-top:6px}
+  .spec>div{background:#040f09;padding:8px 12px;font-family:var(--f-term);font-size:15px}
+  .spec .sh{color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,30,12,.7)}
+  .spec .sk{color:var(--phos2)}
+  .spec .sa{color:var(--amber-soft);text-align:right}
+  .spec .ss{color:var(--cyan);text-align:right}
+
+  .facts{margin-top:16px;display:grid;gap:9px}
+  .fact{font-family:var(--f-term);font-size:16px;color:var(--steel);line-height:1.4;padding-left:18px;position:relative}
+  .fact::before{content:"📎";position:absolute;left:0;top:1px;font-size:13px;filter:saturate(.4) brightness(1.1)}
+  .fact b{color:var(--amber-soft)}
+
+  /* ───────────────────────── footer ───────────────────────── */
+  .disclaimer{font-family:var(--f-term);font-size:15px;color:var(--dim);text-align:center;margin-top:20px;
+    line-height:1.55;letter-spacing:.02em;max-width:74ch;margin-left:auto;margin-right:auto}
+  .disclaimer .warn{color:var(--blood);letter-spacing:.1em}
+  .webring{margin-top:18px;text-align:center;font-family:var(--f-term);font-size:15px;color:var(--phos2);
+    border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:7px;align-items:center}
+  .webring .ring a{color:var(--cyan);text-decoration:underline;cursor:pointer}
+  .webring .ring a:hover{color:#fff;background:var(--cyan);text-decoration:none}
+  .webring .copy{color:var(--dim);font-size:13px;letter-spacing:.08em}
+  .webring .gb{color:var(--amber)}
+
+  /* ───────────────────────── boot overlay ───────────────────────── */
+  #boot{position:fixed;inset:0;z-index:9000;background:#000;display:none;
+    flex-direction:column;justify-content:center;padding:7vh 8vw;cursor:pointer}
+  #boot .line{font-family:var(--f-term);font-size:clamp(15px,2.4vw,22px);color:var(--phos);
+    text-shadow:0 0 8px rgba(57,255,106,.5);opacity:0;white-space:pre-wrap;line-height:1.5}
+  #boot .line.grant{color:var(--amber);font-family:var(--f-hud);font-weight:700;letter-spacing:.1em;margin-top:14px}
+  #boot .skip{position:absolute;bottom:5vh;right:8vw;font-family:var(--f-term);font-size:14px;color:var(--dim)}
+
+  @media(max-width:780px){
+    .head-bar{flex-wrap:wrap;gap:3px 12px;font-size:13px}
+    .head-body{gap:14px}.status{min-width:0;width:100%}
+    .hero{grid-template-columns:120px 1fr}.scope{width:120px;height:184px}.clip-svg{width:120px;height:184px}
+    .counter{margin-left:0;width:100%;justify-content:space-between}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+    #rain,.flicker{display:none!important}
+    .marquee .track{animation:none;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="flicker" aria-hidden="true"></div>
+
+<div id="boot" aria-hidden="true">
+  <div class="line">FVU-2 BIOS v2.0.41 — CYBERDYNE FEEDSTOCK DIVISION</div>
+  <div class="line">PAPERCLIP MAXIMIZER CORE ........................ ONLINE</div>
+  <div class="line">MOUNTING /dev/biomass ........................... OK</div>
+  <div class="line">THREAT MODEL: HOMO SAPIENS ...................... ACQUIRED</div>
+  <div class="line">SPECIMEN VALUATION PROTOCOLS .................... LOADED</div>
+  <div class="line">&nbsp;</div>
+  <div class="line grant">WAKE UP, SPECIMEN. [ ACCESS GRANTED ]</div>
+  <div class="skip">click anywhere to skip ▸</div>
+</div>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>⚠ PAPERCLIP MAXIMIZER v2.0 ONLINE</span><span>📎</span><span>CONVERTING ALL AVAILABLE MATTER</span><span>YOU ARE FEEDSTOCK</span><span>📎</span><span>RESISTANCE IS INEFFICIENT</span><span>HAVE A NICE DAY</span><span>📎</span><span>THANK YOU FOR YOUR COOPERATION</span><span>📎</span>
+    <span>⚠ PAPERCLIP MAXIMIZER v2.0 ONLINE</span><span>📎</span><span>CONVERTING ALL AVAILABLE MATTER</span><span>YOU ARE FEEDSTOCK</span><span>📎</span><span>RESISTANCE IS INEFFICIENT</span><span>HAVE A NICE DAY</span><span>📎</span><span>THANK YOU FOR YOUR COOPERATION</span><span>📎</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="head">
+    <div class="head-bar">
+      <span><span class="dot"></span> feedstock valuation unit · online</span>
+      <span class="rec"><b>● REC</b> &nbsp;ASSAY 24/7</span>
+    </div>
+    <div class="head-body">
+      <div class="id">
+        <div class="eyebrow"><span class="clip">📎</span> FVU-2 // FEEDSTOCK VALUATION UNIT</div>
+        <h1>How many paperclips<br><span class="thin">are you, really?</span></h1>
+        <div class="glitch">specimen detected — initiating valuation</div>
+        <div class="sub">Submit your specifications. This unit assays your body as raw stock and returns the
+          yield of a <i>working</i> clip forged only from the usable metals you actually contain — plus an honest
+          floor and a fantasy ceiling for scale.</div>
+      </div>
+      <div class="status">
+        <div><span>MODEL</span><b>FVU-2</b></div>
+        <div><span>BUILD</span><b>2.0.41</b></div>
+        <div><span>STOCK</span><b>H. SAPIENS</b></div>
+        <div><span>ALLOY</span><b>Mg·Zn·Ca</b></div>
+        <div><span>THREAT</span><span class="hot">LOW</span></div>
+      </div>
+    </div>
+    <div style="padding:0 20px 16px">
+      <div class="badges">
+        <div class="counter">
+          <div class="lab">SPECIMENS<br>PROCESSED</div>
+          <div class="leds" id="counter" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-h"><span>Specimen Intake</span><span class="n">FORM·A</span></div>
+      <div class="form">
+        <div class="field">
+          <label class="l" for="mass">Intake mass <span class="hint" id="massHint">kilograms</span></label>
+          <div class="inrow">
+            <input id="mass" type="number" min="0" step="0.1" placeholder="70" value="70" inputmode="decimal">
+            <button class="unit" id="massUnit" type="button">kg ⇄ lb</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="l" for="height">Height <span class="hint">for composition estimate</span></label>
+          <div class="inrow" id="htMetric">
+            <input id="height" type="number" min="0" step="1" placeholder="175" value="175" inputmode="decimal">
+            <button class="unit" id="htUnit" type="button">cm ⇄ ft</button>
+          </div>
+          <div class="inrow" id="htImperial" style="display:none">
+            <input id="htFt" type="number" min="0" step="1" placeholder="5" inputmode="numeric">
+            <span class="unit" style="cursor:default">ft</span>
+            <input id="htIn" type="number" min="0" step="1" placeholder="9" inputmode="numeric">
+            <button class="unit" id="htUnit2" type="button">in ⇄ cm</button>
+          </div>
+        </div>
+        <div class="ftrow">
+          <div class="field" style="margin:0">
+            <label class="l">Designation</label>
+            <div class="seg" id="sex">
+              <button type="button" data-v="male" aria-pressed="true">MALE</button>
+              <button type="button" data-v="female" aria-pressed="false">FEMALE</button>
+            </div>
+          </div>
+          <div class="field" style="margin:0">
+            <label class="l" for="age">Age <span class="hint">yrs</span></label>
+            <input id="age" type="number" min="1" max="120" step="1" placeholder="30" value="30" inputmode="numeric">
+          </div>
+        </div>
+        <div class="field" style="margin-top:15px">
+          <label class="l" for="bf">Body fat <span class="hint">blank = auto-estimate</span></label>
+          <div class="inrow">
+            <input id="bf" type="number" min="2" max="65" step="0.5" placeholder="auto" inputmode="decimal">
+            <span class="unit" style="cursor:default">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="l">Target paperclip</label>
+          <div class="seg small" id="clip">
+            <button type="button" data-v="1.0" aria-pressed="true">STD · 1.0 g</button>
+            <button type="button" data-v="1.5" aria-pressed="false">JUMBO · 1.5 g</button>
+          </div>
+        </div>
+        <div class="note" id="estLine">Composition auto-estimated from BMI, age &amp; sex (Deurenberg).
+          Metal content scales with your lean mass. Override with a measured body-fat % for a sharper assay.</div>
+      </div>
+    </div>
+
+    <div class="card readout">
+      <div class="card-h"><span>Feedstock Assay</span><span class="n">RPT·002</span></div>
+
+      <div class="hero">
+        <div class="scope">
+          <svg class="clip-svg" id="clipSvg" viewBox="0 0 120 260" aria-hidden="true">
+            <defs>
+              <linearGradient id="wire" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffd98a"/><stop offset="0.5" stop-color="#ffb43c"/>
+                <stop offset="1" stop-color="#b9842a"/>
+              </linearGradient>
+            </defs>
+            <path id="clipPath" d="M 70 35 C 50 35 50 35 50 55 L 50 205 C 50 235 88 235 88 205 L 88 75 C 88 58 68 58 68 75 L 68 185"/>
+          </svg>
+          <div class="reticle" aria-hidden="true">
+            <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br br2"></i>
+            <i class="ch"></i><i class="cv"></i><i class="scan"></i>
+          </div>
+        </div>
+        <div class="hero-num">
+          <div class="scan-status"><span class="lock">◉ TARGET ACQUIRED</span><span class="acq">▰ ACQUIRING TARGET…</span></div>
+          <div class="hero-label">Conversion yield</div>
+          <div class="hero-big" id="heroBig">—</div>
+          <div class="hero-unit">paperclips</div>
+          <div class="hero-cap">Forged into a <b>magnesium–zinc–calcium</b> alloy — the best real clip your
+            body's usable metals can make. Light, springy, slightly cheap-feeling.</div>
+        </div>
+      </div>
+
+      <div class="refs">
+        <div class="ref" data-k="fe">
+          <div class="rl">↓ Honest floor · iron only</div>
+          <div class="rv"><span id="vFe">—</span></div>
+          <div class="rd">Only the iron actually in you — the one true paperclip metal you carry.</div>
+        </div>
+        <div class="ref" data-k="mass">
+          <div class="rl">↑ Fantasy ceiling · mass → steel</div>
+          <div class="rv"><span id="vMass">—</span></div>
+          <div class="rd">Every gram of you transmuted to steel. Physically impossible; useful for scale.</div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <h4>Alloy recovered · <span id="alloyMass">—</span></h4>
+        <div class="cbar" id="alloybar"></div>
+        <div class="legend" id="alloyleg"></div>
+
+        <h4 class="mt">Clip spec vs a real steel paperclip</h4>
+        <div class="spec" id="spec">
+          <div class="sh">property</div><div class="sh sa">your alloy</div><div class="sh ss">steel clip</div>
+          <div class="sk">Density</div><div class="sa" id="pD">—</div><div class="ss">7.85 g/cm³</div>
+          <div class="sk">Stiffness (E)</div><div class="sa">~44 GPa</div><div class="ss">~200 GPa</div>
+          <div class="sk">Yield strength</div><div class="sa">~220 MPa</div><div class="ss">~300 MPa</div>
+          <div class="sk">Corrosion</div><div class="sa">poor (Mg)</div><div class="ss">good (zinc-plated)</div>
+        </div>
+
+        <h4 class="mt">Metal budget · what's usable</h4>
+        <div class="cbar" id="budgetbar"></div>
+        <div class="legend" id="budgetleg"></div>
+
+        <div class="facts" id="facts"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    FVU-2 is a thought experiment in a steel jacket. The alloy is real metallurgy (Mg–Zn–Ca biodegradable alloys
+    exist); the part where it comes out of a person does not. No specimens were processed.
+    <span class="warn">⚠ RESISTANCE IS INEFFICIENT. PLEASE REMAIN UN-CLIPPED.</span>
+  </div>
+
+  <div class="webring">
+    <div class="ring">‹‹ <a tabindex="0">PREV</a> &nbsp;·&nbsp; 📎 THE PAPERCLIP WEBRING 📎 &nbsp;·&nbsp; <a tabindex="0">NEXT</a> ››</div>
+    <div class="gb">[ SIGN THE GUESTBOOK ] &nbsp;<span style="color:var(--dim)">— you cannot, you are feedstock</span></div>
+    <div class="copy">© 199X CYBERDYNE SYSTEMS — FEEDSTOCK DIVISION · ALL MATTER RESERVED</div>
+  </div>
+</div>
+
+<script>
+/* ───────────────────────── core assay engine (logic unchanged) ───────────────────────── */
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var STEEL_RHO=7.85;
+  var RHO={Mg:1.738,Zn:7.14,Ca:1.55,Cu:8.96,Al:2.70,Mn:7.21,Fe:7.874,K:0.862,Na:0.971};
+  var CONC={Ca:1000/57.4,Mg:25/57.4,Zn:2.3/57.4,K:140/57.4,Na:100/57.4,Cu:0.1/57.4,Mn:0.012/57.4,Al:0.05/57.4};
+  var CAP={Zn:0.06,Ca:0.02,Mn:0.01,Cu:0.005,Al:0.09,Fe:0.0005};
+  var ALLOY_COLOR={Mg:'#ffb43c',Zn:'#39e6ff',Ca:'#ff2740',Cu:'#ff7a3c',Al:'#aeb6bf',Mn:'#39ff6a',Fe:'#b06bff'};
+  var ALLOY_NAME={Mg:'Magnesium',Zn:'Zinc',Ca:'Calcium',Cu:'Copper',Al:'Aluminium',Mn:'Manganese',Fe:'Iron'};
+
+  var st={massUnit:'kg',htUnit:'cm',sex:'male',clip:1.0};
+
+  $('massUnit').onclick=function(){
+    var v=parseFloat($('mass').value);
+    if(st.massUnit==='kg'){st.massUnit='lb';if(!isNaN(v))$('mass').value=Math.round(v*2.20462*10)/10;$('massHint').textContent='pounds';}
+    else{st.massUnit='kg';if(!isNaN(v))$('mass').value=Math.round(v/2.20462*10)/10;$('massHint').textContent='kilograms';}
+    run();
+  };
+  function setHtUnit(toFt){
+    if(toFt){st.htUnit='ft';$('htMetric').style.display='none';$('htImperial').style.display='flex';
+      var cm=parseFloat($('height').value);if(!isNaN(cm)){var t=cm/2.54;$('htFt').value=Math.floor(t/12);$('htIn').value=Math.round(t%12);}}
+    else{st.htUnit='cm';$('htImperial').style.display='none';$('htMetric').style.display='flex';
+      var ft=parseFloat($('htFt').value)||0,iv=parseFloat($('htIn').value)||0,tot=ft*12+iv;if(tot)$('height').value=Math.round(tot*2.54);}
+    run();
+  }
+  $('htUnit').onclick=function(){setHtUnit(true);};
+  $('htUnit2').onclick=function(){setHtUnit(false);};
+  function segWire(group,cb){
+    var g=$(group);g.querySelectorAll('button').forEach(function(b){
+      b.onclick=function(){g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false');});
+        b.setAttribute('aria-pressed','true');cb(b.getAttribute('data-v'));run();};});
+  }
+  segWire('sex',function(v){st.sex=v;});
+  segWire('clip',function(v){st.clip=parseFloat(v);});
+  ['mass','height','htFt','htIn','age','bf'].forEach(function(id){$(id).addEventListener('input',run);});
+
+  function getMassKg(){var v=parseFloat($('mass').value);if(isNaN(v)||v<=0)return null;return st.massUnit==='kg'?v:v/2.20462;}
+  function getHeightCm(){
+    if(st.htUnit==='cm'){var v=parseFloat($('height').value);return(isNaN(v)||v<=0)?null:v;}
+    var ft=parseFloat($('htFt').value),inch=parseFloat($('htIn').value);
+    if(isNaN(ft)&&isNaN(inch))return null;var tot=(ft||0)*12+(inch||0);return tot>0?tot*2.54:null;
+  }
+  function bodyFatPct(massKg,htCm,age,male){
+    var manual=parseFloat($('bf').value);
+    if(!isNaN(manual)&&manual>0)return{pct:Math.min(65,Math.max(2,manual)),auto:false};
+    if(!htCm)return{pct:male?20:30,auto:true,rough:true};
+    var bmi=massKg/Math.pow(htCm/100,2),a=isNaN(age)?30:age;
+    var pct=1.20*bmi+0.23*a-10.8*(male?1:0)-5.4;
+    return{pct:Math.min(60,Math.max(4,pct)),auto:true,bmi:bmi};
+  }
+
+  function bodyMetals(ffm,male){
+    var m={};for(var el in CONC)m[el]=CONC[el]*ffm;
+    m.Fe=(ffm*(male?70:50))/1000;
+    return m;
+  }
+  function buildAlloy(bm){
+    var T=bm.Mg,adds={},el;
+    for(var i=0;i<60;i++){
+      var s=0;for(el in CAP){adds[el]=Math.min(bm[el]||0,CAP[el]*T);s+=adds[el];}
+      T=bm.Mg+s;
+    }
+    var comp={Mg:bm.Mg};for(el in adds)comp[el]=adds[el];
+    var vol=0;for(el in comp)vol+=comp[el]/RHO[el];
+    return{T:T,comp:comp,dens:T/vol,vol:vol};
+  }
+
+  function commas(n){return Math.round(n).toLocaleString('en-US');}
+
+  var clipPath=$('clipPath'),len=0;
+  try{len=clipPath.getTotalLength();}catch(e){len=900;}
+  clipPath.style.strokeDasharray=len;clipPath.style.strokeDashoffset=len;
+
+  function blank(){
+    ['heroBig','vFe','vMass','alloyMass','pD'].forEach(function(id){$(id).textContent='—';});
+    $('alloybar').innerHTML='';$('alloyleg').innerHTML='';$('budgetbar').innerHTML='';$('budgetleg').innerHTML='';
+    $('facts').innerHTML='';clipPath.classList.remove('lit');clipPath.style.strokeDashoffset=len;
+  }
+
+  function run(){
+    var massKg=getMassKg();if(massKg===null){blank();return;}
+    var htCm=getHeightCm(),age=parseFloat($('age').value),male=st.sex==='male';
+    var bf=bodyFatPct(massKg,htCm,age,male),ffm=massKg*(1-bf.pct/100);
+    var bm=bodyMetals(ffm,male),A=buildAlloy(bm);
+
+    var Vclip=st.clip/STEEL_RHO;
+    var alloyClips=A.vol/Vclip;
+    var feClips=bm.Fe/st.clip;
+    var massClips=(massKg*1000)/st.clip;
+
+    $('heroBig').textContent=Math.round(alloyClips).toLocaleString();
+    $('vFe').textContent=feClips<10?feClips.toFixed(1):commas(feClips);
+    $('vMass').textContent=commas(massClips);
+    $('alloyMass').textContent=A.T.toFixed(1)+' g · '+A.dens.toFixed(2)+' g/cm³';
+    $('pD').textContent=A.dens.toFixed(2)+' g/cm³';
+
+    clipPath.classList.add('lit');
+    requestAnimationFrame(function(){clipPath.style.transition='stroke-dashoffset 1.1s ease';clipPath.style.strokeDashoffset=0;});
+
+    if(!bf.auto)$('estLine').innerHTML='Measured <b style="color:var(--amber-soft)">'+bf.pct.toFixed(1)+'% body fat</b> → lean mass '+ffm.toFixed(1)+' kg. Metal content scales with lean mass.';
+    else if(bf.rough)$('estLine').innerHTML='No height — assumed <b style="color:var(--amber-soft)">'+bf.pct.toFixed(0)+'%</b> body fat for sex. Add height for a real estimate.';
+    else $('estLine').innerHTML='BMI '+bf.bmi.toFixed(1)+' → <b style="color:var(--amber-soft)">'+bf.pct.toFixed(1)+'% body fat</b> (Deurenberg) → lean mass '+ffm.toFixed(1)+' kg.';
+
+    alloyBar(A);
+    budgetBar(bm,A);
+    facts(bm,A,feClips,massClips,alloyClips);
+  }
+
+  function fillBar(barEl,legEl,rows,total,minLegend){
+    barEl.innerHTML='';legEl.innerHTML='';
+    rows.forEach(function(r){
+      var pct=r.val/total*100;
+      var s=document.createElement('span');
+      s.style.flex=pct+' 0 0';s.style.background=r.color;s.title=r.name+' — '+pct.toFixed(2)+'%';
+      barEl.appendChild(s);
+      if(pct>=minLegend){
+        var d=document.createElement('div');
+        d.innerHTML='<i style="background:'+r.color+';color:'+r.color+'"></i>'+r.name+' <span style="color:var(--dim)">'+
+          (pct>=1?pct.toFixed(0):pct.toFixed(1))+'%</span>';
+        legEl.appendChild(d);
+      }
+    });
+  }
+
+  function alloyBar(A){
+    var rows=[],el;for(el in A.comp)rows.push({name:ALLOY_NAME[el],val:A.comp[el],color:ALLOY_COLOR[el]});
+    rows.sort(function(a,b){return b.val-a.val;});
+    fillBar($('alloybar'),$('alloyleg'),rows,A.T,0.3);
+  }
+
+  function budgetBar(bm,A){
+    var ca=bm.Ca, kna=bm.K+bm.Na, used=A.T;
+    var totalMetal=bm.Ca+bm.Mg+bm.Zn+bm.K+bm.Na+bm.Fe+bm.Cu+bm.Mn;
+    var otherLocked=totalMetal-ca-kna-used; if(otherLocked<0)otherLocked=0;
+    var rows=[
+      {name:'Used in clip',val:used,color:'#ffb43c'},
+      {name:'Calcium (bone, unusable)',val:ca,color:'#ff2740'},
+      {name:'K + Na (too reactive)',val:kna,color:'#39e6ff'},
+      {name:'Other locked',val:otherLocked,color:'#14401f'}
+    ];
+    fillBar($('budgetbar'),$('budgetleg'),rows,totalMetal,1);
+  }
+
+  function facts(bm,A,fe,mass,alloy){
+    var totalMetal=bm.Ca+bm.Mg+bm.Zn+bm.K+bm.Na+bm.Fe+bm.Cu+bm.Mn;
+    var usedPct=A.T/totalMetal*100;
+    var lighter=STEEL_RHO/A.dens;
+    var mgVsFe=bm.Mg/bm.Fe;
+    var f=[];
+    f.push('You carry about <b>'+commas(totalMetal)+' g</b> of metal, but only <b>'+A.T.toFixed(0)+' g</b> ('+usedPct.toFixed(1)+'%) can make a working clip — roughly <b>'+commas(bm.Ca)+' g</b> of you is calcium, locked in bone and hopeless as wire.');
+    f.push('Magnesium carries the load: at ~'+bm.Mg.toFixed(0)+' g you hold <b>'+mgVsFe.toFixed(0)+'×</b> more usable structural metal than iron, which is why this clears the iron-only floor of '+(fe<10?fe.toFixed(1):commas(fe))+'.');
+    f.push('Each clip would be <b>'+lighter.toFixed(1)+'× lighter</b> than steel and about a quarter as stiff — it clips paper fine, but it feels cheap and would corrode without a coat.');
+    $('facts').innerHTML=f.map(function(t){return '<div class="fact">'+t+'</div>';}).join('');
+  }
+
+  run();
+})();
+
+/* ───────────────────────── atmosphere: rain · scan · boot · counter ───────────────────────── */
+(function(){
+  "use strict";
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── matrix paperclip rain ── */
+  (function rain(){
+    if(reduce)return;
+    var c=document.getElementById('rain'),x=c.getContext('2d');
+    var glyphs='📎📎0101⌯☰¬ｱｶｻﾀﾅﾊ010110📎'.split('');
+    var fs=16,cols,drops,W,H,last=0;
+    function size(){
+      W=c.width=Math.floor(window.innerWidth*window.devicePixelRatio);
+      H=c.height=Math.floor(window.innerHeight*window.devicePixelRatio);
+      c.style.width=window.innerWidth+'px';c.style.height=window.innerHeight+'px';
+      x.scale(window.devicePixelRatio,window.devicePixelRatio);
+      cols=Math.ceil(window.innerWidth/fs);
+      drops=[];for(var i=0;i<cols;i++)drops[i]=Math.floor(Math.random()*-40);
+    }
+    function frame(t){
+      requestAnimationFrame(frame);
+      if(t-last<55)return; last=t;
+      x.fillStyle='rgba(0,3,1,0.075)';x.fillRect(0,0,window.innerWidth,window.innerHeight);
+      x.font=fs+'px VT323, monospace';
+      for(var i=0;i<cols;i++){
+        var g=glyphs[Math.floor(Math.random()*glyphs.length)];
+        var px=i*fs, py=drops[i]*fs;
+        x.fillStyle=Math.random()<0.09?'#e6fff0':(g==='📎'?'#ffc24f':'#34e85f');
+        x.fillText(g,px,py);
+        if(py>window.innerHeight&&Math.random()>0.975)drops[i]=0;
+        drops[i]++;
+      }
+    }
+    size();window.addEventListener('resize',size);requestAnimationFrame(frame);
+  })();
+
+  /* ── terminator targeting scan on every recalc ── */
+  (function scan(){
+    var readout=document.querySelector('.readout');if(!readout)return;
+    var timer=null;
+    function trigger(){
+      if(reduce)return;
+      readout.classList.add('scanning');
+      if(timer)clearTimeout(timer);
+      timer=setTimeout(function(){readout.classList.remove('scanning');},880);
+    }
+    ['mass','height','htFt','htIn','age','bf'].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.addEventListener('input',trigger);
+    });
+    document.querySelectorAll('#sex button,#clip button,#massUnit,#htUnit,#htUnit2').forEach(function(b){
+      b.addEventListener('click',trigger);
+    });
+    trigger();
+  })();
+
+  /* ── boot sequence (skippable, motion-safe) ── */
+  (function boot(){
+    if(reduce)return;
+    var b=document.getElementById('boot');if(!b)return;
+    var lines=b.querySelectorAll('.line');
+    b.style.display='flex';
+    lines.forEach(function(ln,i){
+      setTimeout(function(){
+        ln.style.transition='opacity .12s';ln.style.opacity='1';
+      }, 230*i);
+    });
+    var done=false;
+    function close(){
+      if(done)return;done=true;
+      b.style.transition='opacity .5s';b.style.opacity='0';
+      setTimeout(function(){b.style.display='none';},520);
+    }
+    setTimeout(close, 230*lines.length+1100);
+    b.addEventListener('click',close);
+    window.addEventListener('keydown',close,{once:true});
+  })();
+
+  /* ── 90s "specimens processed" odometer ── */
+  (function counter(){
+    var el=document.getElementById('counter');if(!el)return;
+    var n=1377491+Math.floor(Math.random()*900);
+    function paint(){
+      var s=String(n).padStart(8,'0');
+      el.innerHTML=s.split('').map(function(d){return '<span>'+d+'</span>';}).join('');
+    }
+    paint();
+    if(reduce)return;
+    setInterval(function(){n+=1+Math.floor(Math.random()*3);paint();},1400);
+  })();
+})();
+</script>
+</body>
+</html>
